@@ -319,9 +319,36 @@ def link_entries(entries: list[dict], cal: list[dict]) -> None:
     for e in entries:
         text = " ".join(e["sections"].get("記錄", []) + e["sections"].get("原件", []))
         index.append((e["slug"], patent_ids(text)))
+    slugs = {e["slug"][:4]: e["slug"] for e in entries}
     for r in cal:
         ids = patent_ids(r["anchor"])
         r["entry"] = next((slug for slug, pats in index if ids & pats), "")
+        # 錨點專利不同、但寫的是同一個細節：連到那篇展品
+        if not r["entry"] and r["detail"] in SAME_TOPIC:
+            r["entry"] = slugs.get(SAME_TOPIC[r["detail"]], "")
+        # 沒有展品的日子，用錨點專利的重繪圖當卡片圖（design/patents/calendar.json 記每件挑哪一張）
+        r["figure"] = None
+        for pid in sorted(ids):
+            folder = "US" + pid
+            n = CAL_FIGS.get(folder)
+            f = ROOT / "design" / "patents" / folder / f"fig-{n}.svg" if n else None
+            if f and f.exists():
+                m = re.search(r"<title>([^<]+)</title>", f.read_text(encoding="utf-8"))
+                r["figure"] = {"src": f"/assets/{folder}/{f.name}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}", "caption": m.group(1) if m else ""}
+                break
+
+
+# 曆日列與展品寫的是同一個細節，但錨點是另一件專利（2026-12-04 逐列核對過）
+SAME_TOPIC = {
+    "Siri Remote 觸控板": "094-",
+    "Vision Pro 的注視加捏合": "076-",
+    "空間音訊的頭部追蹤": "072-",
+    "AirTag 精確尋找箭頭": "073-",
+    "Pencil Pro 擠壓": "077-",
+    "Lightning 正反都能插": "057-",
+}
+_cal_figs_path = ROOT / "design" / "patents" / "calendar.json"
+CAL_FIGS = {k: v for k, v in json.loads(_cal_figs_path.read_text(encoding="utf-8")).items() if not k.startswith("_")} if _cal_figs_path.exists() else {}
 
 
 HTML_TEMPLATE = """<!doctype html>
@@ -2207,6 +2234,16 @@ function entryForRow(r) {
 function eventOf(r) {
   return /申請/.test(r.anchor) ? '申請了這項專利' : /核准/.test(r.anchor) ? '取得了這項專利' : '公開了這項專利';
 }
+// 出貨那一句：使用手冊只證明「那時已經有」，不說成首次出貨
+function shipText(r) {
+  const s = String(r.shipDate || '');
+  if (!s) return '';
+  const product = esc(String(r.shipProduct || '').replace(/（PDF[^）]*）/g, '').trim());
+  const date = esc(fmtDate(s.replace(/^不晚於\\s*/, '').replace(/\\s*發表$/, '')));
+  if (s.startsWith('不晚於')) return `${date}的《${product}》已經寫到它。`;
+  if (/發表$/.test(s)) return `它在 ${date}隨 ${product} 發表。`;
+  return `它最早出現在 ${date}，${product}。`;
+}
 function patentNo(r) { return r.anchor.replace(/\\s*(核准|申請|公開).*$/, ''); }
 
 // 今天：照讀者裝置上的日期；當天沒有收錄就找下一天
@@ -2228,8 +2265,9 @@ function renderToday() {
   const e = entryForRow(r);
   const y = r.date.slice(0, 4);
   const names = r.inventors.slice(0, 3).join('、') + (r.inventors.length > 3 ? ` 等 ${r.inventors.length} 人` : '');
-  const plate = e && e.cover
-    ? `<img src="${esc(e.cover.src)}" alt="" decoding="async">`
+  const fig = (e && e.cover) || r.figure;
+  const plate = fig
+    ? `<img src="${esc(fig.src)}" alt="" decoding="async">`
     : `<div class="leaf serif" aria-hidden="true"><span class="leaf-m">${m} 月</span><span class="leaf-d">${d}</span></div>`;
   return `
     <section class="today" aria-labelledby="todayTitle">
@@ -2238,7 +2276,7 @@ function renderToday() {
         <h2 id="todayTitle" class="today-date serif">${exact ? '今天' : '下一個日子'}，${m} 月 ${d} 日</h2>
         ${exact ? '' : `<p class="today-lead">今天沒有收錄的細節，先看最近的這一天。</p>`}
         <h3 class="today-name serif">${esc(r.detail)}</h3>
-        <p class="today-text">${y} 年的${exact ? '今天' : '這一天'}，Apple ${eventOf(r)}。${r.shipDate ? `它最早出現在 ${esc(fmtDate(r.shipDate))}，${esc(r.shipProduct)}。` : ''}</p>
+        <p class="today-text">${y} 年的${exact ? '今天' : '這一天'}，Apple ${eventOf(r)}。${shipText(r)}</p>
         ${names ? `<p class="today-names">署名：${esc(names)}</p>` : ''}
         <div class="today-foot">
           <a class="today-link" href="${e ? hashFor('entry', { slug: e.slug }) : hashFor('calendar') + m + '/'}">${e ? '看完整展品' : `看 ${m} 月的其他細節`} ›</a>
@@ -2271,7 +2309,7 @@ function calList() {
             <div class="day serif">${+r.day.split('-')[1]} 日</div>
             <div>
               <div class="detail-title">${e ? `<a href="${hashFor('entry', { slug: e.slug })}">${esc(r.detail)}</a>` : esc(r.detail)}</div>
-              <div class="meta">${esc(fmtDate(r.date))}${kind}，<a href="${esc(r.patentUrl)}" target="_blank" rel="noopener">${esc(pno)}</a>${r.shipDate ? `。${esc(fmtDate(r.shipDate))}出貨：${esc(r.shipProduct)}` : ''}</div>
+              <div class="meta">${esc(fmtDate(r.date))}${kind}，<a href="${esc(r.patentUrl)}" target="_blank" rel="noopener">${esc(pno)}</a>${r.shipDate ? `。${shipText(r)}` : ''}</div>
               ${r.inventors.length ? `<div class="names">${names}${r.inventors.length > 4 ? `<span class="more">等 ${r.inventors.length} 人</span>` : ''}</div>` : ''}
             </div>
           </div>`;
