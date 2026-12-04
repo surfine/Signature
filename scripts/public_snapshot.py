@@ -88,8 +88,9 @@ def main() -> int:
     for rel in files:
         text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
         for n, line in enumerate(text.splitlines(), 1):
+            bare = re.sub(r"https?://\S+", "", line)  # 網址裡的 UUID 是公開頁面的一部分
             for pat, why in FORBIDDEN:
-                if pat.search(line):
+                if pat.search(bare if why == "資源 ID" else line):
                     problems.append(f"{rel}:{n}：{why}")
     if problems:
         print("快照裡有不能公開的內容：")

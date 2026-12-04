@@ -19,16 +19,33 @@
 - 2011-11-02　同一發明的歐洲專利 EP 2 126 678 B1 核准。說明書寫到：清單捲到開頭或結尾時，畫面像是從視窗邊界彈開，模擬一顆有黏性或彈性的球撞上牆；放手後清單往反方向捲回，讓清單盡頭看起來像是用彈性連在螢幕邊緣上。發明人：ORDING, Bas。[^3]
 - 2014-03-12　中國的對應案核准為 CN 101542424 B〈触摸屏显示器上的列表滚动和文档平移、缩放和旋转〉，2009-09-23 先行公開。發明人：B·奥丁。[^8]
 
+## 法庭
+
+- 2011-04-26　美國專利商標局｜US 7,469,381 再審查：有人請專利局重新審查這件專利。專利局發出第一份再審查證書（C1）。[^14]
+- 2011-08-05　美國國際貿易委員會｜337-TA-797：Apple 告 HTC 與 Exedea，說它們侵害 US 7,469,381 的請求項 1 至 20 等專利。委員會開始調查。[^17]
+- 2012-08-24　美國加州北區聯邦地方法院｜Apple v. Samsung（5:11-cv-01846）：陪審團認定，表上每一款 Samsung 產品都侵害 US 7,469,381 的請求項 19，而且是故意的。陪審團也認定，Samsung 沒有證明這一項無效。[^10]
+- 2012-12-17　美國加州北區聯邦地方法院｜Apple v. Samsung（5:11-cv-01846）：法院不准 Apple 禁止這些產品販售。[^11]
+- 2013-01-29　美國加州北區聯邦地方法院｜Apple v. Samsung（5:11-cv-01846）：法院維持「侵權」與「有效」的認定，但改判侵權不是故意的。[^12]
+- 2013-03-01　美國加州北區聯邦地方法院｜Apple v. Samsung（5:11-cv-01846）：法院計算賠償時，認定 Samsung 最早在 2010-08-04 知道這件專利。[^13]
+- 2013-07-17　美國專利商標局｜US 7,469,381 再審查：專利局發出第二份再審查證書（C2）。[^14]
+- 2013-11-18　美國聯邦巡迴上訴法院｜Apple v. Samsung（2013-1129）：上訴法院要地方法院重新考慮，是否為 US 7,469,381 等三件專利禁止產品販售。[^15]
+- 2014-03-06　美國加州北區聯邦地方法院｜Apple v. Samsung（5:11-cv-01846）：法院作出最終判決，Apple 勝訴。[^16]
+- 2015-05-18　美國聯邦巡迴上訴法院｜Apple v. Samsung（2014-1335、2015-1029）：上訴法院維持 US 7,469,381 等專利的侵權賠償。[^16]
+
 ## 說法
 
 - Signature，2026-12-02：US 7,844,915 的 set bounce call 與 UIScrollView 的 `bounces` 屬性描述相符；Apple 沒有說明兩者的關係。
+- MacRumors，2013-06-13：報導 Apple 剛接獲通知，USPTO 將發出再審查證書，確認 US 7,469,381 的請求項 19；報導並引述 FOSS Patents 的消息。[^18]
 
 ## 未解
 
 - 2007-06-29 開賣的第一代 iPhone 已經會回彈嗎？目前找到的官方文件，最早只到 iPhone 2.0 軟體。
 - Bas Ording 的介面專利，和 Andrew Platzer、Scott Herz 的 API 專利，在 Apple 內部是怎麼分工的？
 - WebKit 2011 年的回彈捲動提交寫的是 Mac 版的實作；iPhone 上的回彈用的是不是同一套程式，提交記錄沒有說明。
-- Apple 與 Samsung 在美國加州北區聯邦地方法院的訴訟（案號 5:11-cv-01846）涉及 US 7,469,381。判決書與證詞還沒取得：CourtListener 和 Justia 都拒絕自動抓取，需要從 PACER 或人工取得。
+- 2011-04-26 與 2013-07-17 的兩份再審查證書（C1、C2）寫了什麼？USPTO 的清單只列公布日與種類碼；證書本文取不到：USPTO 全文庫（ppubs）沒有收，下載網址只回傳原始專利。哪些請求項被確認或取消，目前只有新聞報導，且各家報導的項數不一致。
+- ITC 337-TA-797（Apple 對 HTC）怎麼結束的？目前只取得立案公告，終結文件還沒找到。
+- 2014-03-06 的最終判決本身、2013-11-21 的損害賠償重審裁決，原文還沒取得；US 7,469,381 在其中各占多少金額，目前沒有原件可答。
+- Samsung 在上訴中有沒有就 US 7,469,381 提出主張？2015-05-18 的意見書寫到的專利有效性爭點只有另外兩件專利的請求項，沒提到這一件。
 
 ## 原件
 
@@ -41,3 +58,12 @@
 [^7]: Apple 開發者文件〈bounces〉（UIScrollView），2026-12-02 讀取。https://developer.apple.com/documentation/uikit/uiscrollview/bounces
 [^8]: CN 101542424 B，2008-01-04 申請，2009-09-23 公開，2014-03-12 核准。中國國家知識產權局公告，經 Google Patents 收錄：https://patents.google.com/patent/CN101542424B/zh
 [^9]: WebKit 提交 a6324378c60b，2011-01-28。WebKit 程式碼庫（GitHub）：https://github.com/WebKit/WebKit/commit/a6324378c60beaeef49f20e778751ef7c6e5692f
+[^10]: Apple Inc. v. Samsung Electronics Co., Ltd.，N.D. Cal. 11-CV-01846-LHK，文件 1931「Amended Verdict Form」，2012-08-24。法院網站（改取 Wayback 快照 20241104230954）：https://cand.uscourts.gov/filelibrary/1079/Amended%20Jury%20Verdict.pdf
+[^11]: 同案文件 2197「Order Denying Motion for Permanent Injunction」，2012-12-17。https://cand.uscourts.gov/filelibrary/1171/2197.pdf
+[^12]: 同案文件 2220「Order Granting in Part and Denying in Part Motion for Judgment as a Matter of Law」，2013-01-29。https://cand.uscourts.gov/filelibrary/1166/2220.pdf
+[^13]: 同案文件 2271「Order Re: Damages」，2013-03-01。https://cand.uscourts.gov/filelibrary/1164/03511029601874d5c7781.pdf
+[^14]: USPTO「Reexamination Certificates File」（再審查證書清單），2026-11-28 更新，2026-12-04 讀取；列有 US 7,469,381 的 C1（2011-04-26）與 C2（2013-07-17）。https://www.uspto.gov/patents/apply/rexamination/reexamination-certificate
+[^15]: Apple Inc. v. Samsung Electronics Co., Ltd.，Federal Circuit 2013-1129，意見書，2013-11-18。https://www.cafc.uscourts.gov/opinions-orders/13-1129.opinion.11-14-2013.1.pdf
+[^16]: Apple Inc. v. Samsung Electronics Co., Ltd.，Federal Circuit 2014-1335、2015-1029，意見書，2015-05-18；內文說明 2014-03-06 的最終判決。https://www.cafc.uscourts.gov/opinions-orders/14-1335.opinion.5-14-2015.1.pdf
+[^17]: USITC〈Certain Portable Electronic Devices and Related Software; Notice of Institution of Investigation〉，Inv. No. 337-TA-797，Federal Register 76 FR 50253，2011-08-12。govinfo：https://www.govinfo.gov/content/pkg/FR-2011-08-12/pdf/2011-20467.pdf
+[^18]: MacRumors〈Key Claim of Apple's 'Rubber Banding' Patent Used Against Samsung Confirmed〉，2013-06-13。https://www.macrumors.com/2013/06/13/key-claim-of-apples-rubber-banding-patent-used-against-samsung-confirmed/

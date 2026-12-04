@@ -138,6 +138,7 @@ def parse_entry(path: pathlib.Path) -> dict:
         "038-": ("US8423911", "US 8,423,911", 3),
         "039-": ("US7958456", "US 7,958,456", 3),
         "040-": ("US7236154", "US 7,236,154", 3),
+        "080-": ("US12056325", "US 12,056,325", 3),
         "070-": ("US11699104", "US 11,699,104", 3),
         "071-": ("US11153677", "US 11,153,677", 3),
         "072-": ("US11589183", "US 11,589,183", 3),
@@ -582,7 +583,8 @@ HTML_TEMPLATE = """<!doctype html>
   .prose h2 { font-size: 24px; margin: 56px 0 12px; font-weight: 600; letter-spacing: -0.01em; }
   .prose p { margin: 0 0 16px; }
 
-  /* 比較設計學 */
+  .nowrap { white-space: nowrap; }
+/* 比較設計學 */
   .evo-list { list-style: none; margin: 0; padding: 4px 0 12px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(10.5rem, 1fr); gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
   .evo-list li { position: relative; scroll-snap-align: start; padding: 28px 20px 0 0; display: flex; flex-direction: column; gap: 4px; }
   .evo-list li::before { content: ''; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: var(--border); }
@@ -880,7 +882,7 @@ const app = document.getElementById('app');
 let state = { view: 'exhibition', entrySlug: null, month: 'all', tier: 'featured', q: '', pq: '', gallery: 'all', person: '' };
 
 const GALLERY_MAP = {
-  ui: ['001-','002-','004-','005-','006-','007-','019-','020-','021-','022-','023-','024-','031-','032-','033-','034-','035-','038-','039-','041-','042-','043-','044-','045-','046-','047-','048-','049-','050-','063-','065-','066-','068-','069-','073-','074-','076-','078-','079-'],
+  ui: ['001-','002-','004-','005-','006-','007-','019-','020-','021-','022-','023-','024-','031-','032-','033-','034-','035-','038-','039-','041-','042-','043-','044-','045-','046-','047-','048-','049-','050-','063-','065-','066-','068-','069-','073-','074-','076-','078-','079-','080-'],
   hw: ['008-','009-','010-','011-','012-','013-','014-','015-','016-','017-','018-','036-','037-','040-','051-','052-','053-','054-','055-','056-','057-','058-','059-','060-','061-','062-','064-','070-','071-','072-','075-','077-'],
   arch: ['003-','025-','026-','027-','028-','029-','030-'],
 };
@@ -2115,7 +2117,7 @@ function courtItem(text, slug) {
   const r = splitRow(text);
   if (!r) return `<li><span></span><span>${withFn(linkify(text), slug)}</span></li>`;
   const [y, ...md] = r.when.split(' 年 ');
-  return `<li><span class="t-year serif">${y}${md.length ? `<span class="t-day">${md.join('')}</span>` : ''}</span><span>${r.org ? `<span class="who">${esc(r.org)}${r.what ? '　' + esc(r.what) : ''}</span>` : ''}${withFn(linkify(fmtDate(r.body)), slug)}</span></li>`;
+  return `<li><span class="t-year serif">${y}${md.length ? `<span class="t-day">${md.join('')}</span>` : ''}</span><span>${r.org ? `<span class="who">${esc(r.org)}${r.what ? '　' + esc(r.what).replace(/（[^）]{1,40}）/g, m => `<span class="nowrap">${m}</span>`) : ''}</span>` : ''}${withFn(linkify(fmtDate(r.body)), slug)}</span></li>`;
 }
 
 function renderEntry(slug) {
@@ -2146,6 +2148,7 @@ function renderEntry(slug) {
             </figure>`).join('')}
         </div>` : ''}
       ${renderEvolution(S['演變'], e.slug)}
+      ${section('那時候', 'timeline context', S['那時候'], t => timelineItem(t, e.slug))}
       ${section('時間線', 'timeline', S['記錄'], t => timelineItem(t, e.slug))}
       ${renderSameProblem(S['同一個問題'], e.slug)}
       ${section('上過法庭', 'timeline court', S['法庭'], t => courtItem(t, e.slug))}
