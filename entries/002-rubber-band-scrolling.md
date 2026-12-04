@@ -6,6 +6,11 @@
 >
 > 編者：[Aaron Lau](https://aaronlau.me/)，2026-12
 
+## 演變
+
+- 2008-07-11　iPhone 2.0 軟體：開發者可以用 UIScrollView 的 `bounces` 屬性，讓清單捲過邊緣再彈回。[^6][^7]
+- 2011-07-20　Mac OS X Lion：Mac 的捲動視圖加入「彈性」（elasticity）設定，觸控板捲到盡頭也會彈回。新聞稿只寫「new Multi-Touch gestures」。[^19][^20]
+
 ## 記錄
 
 - 2007-01-07　Apple 申請專利〈Application programming interfaces for scrolling operations〉：程式透過「set bounce call」設定回彈的上下限；捲動結束時，若內容邊緣之外的區域還露在畫面上，被捲動的區域就往反方向彈回。發明人：Andrew Platzer、Scott Herz。[^1]
@@ -34,6 +39,7 @@
 
 ## 說法
 
+- Signature，2026-12-04：同一個動作有三個名字。2007 年的專利叫它 bounce（彈回），2011 年的 WebKit 提交叫它 rubber banding（橡皮筋），Mac 的開發者文件叫它 elasticity（彈性）。
 - Signature，2026-12-02：US 7,844,915 的 set bounce call 與 UIScrollView 的 `bounces` 屬性描述相符；Apple 沒有說明兩者的關係。
 - MacRumors，2013-06-13：報導 Apple 剛接獲通知，USPTO 將發出再審查證書，確認 US 7,469,381 的請求項 19；報導並引述 FOSS Patents 的消息。[^18]
 
@@ -67,3 +73,5 @@
 [^16]: Apple Inc. v. Samsung Electronics Co., Ltd.，Federal Circuit 2014-1335、2015-1029，意見書，2015-05-18；內文說明 2014-03-06 的最終判決。https://www.cafc.uscourts.gov/opinions-orders/14-1335.opinion.5-14-2015.1.pdf
 [^17]: USITC〈Certain Portable Electronic Devices and Related Software; Notice of Institution of Investigation〉，Inv. No. 337-TA-797，Federal Register 76 FR 50253，2011-08-12。govinfo：https://www.govinfo.gov/content/pkg/FR-2011-08-12/pdf/2011-20467.pdf
 [^18]: MacRumors〈Key Claim of Apple's 'Rubber Banding' Patent Used Against Samsung Confirmed〉，2013-06-13。https://www.macrumors.com/2013/06/13/key-claim-of-apples-rubber-banding-patent-used-against-samsung-confirmed/
+[^19]: Apple Newsroom〈Mac OS X Lion Available Today From the Mac App Store〉，2011-07-20。https://www.apple.com/newsroom/2011/07/20Mac-OS-X-Lion-Available-Today-From-the-Mac-App-Store/
+[^20]: Apple 開發者文件〈NSScrollView.Elasticity〉與〈verticalScrollElasticity〉，標示自 macOS 10.7 起提供，2026-12-04 讀取。https://developer.apple.com/documentation/appkit/nsscrollview/elasticity

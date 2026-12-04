@@ -28,6 +28,7 @@
 
 ## 同一個問題
 
+- 1985-11-20　Microsoft｜Windows 1.0：視窗只能平鋪，不能互相重疊；跳出的對話框與選單除外。[^18][^19]
 - 2009-10-22　Microsoft｜Windows 7：把視窗拖到螢幕邊緣，視窗自動調整大小；兩個視窗分別貼到左右邊緣，可以並排對照。[^5][^6]
 - 2010-02-09　KDE｜KDE SC 4.4：視窗可以貼齊螢幕的一側，也可以用拖曳來最大化。[^9]
 - 2011-04-06　GNOME｜GNOME 3.0：兩個視窗並排平鋪，方便同時使用。[^10][^11]
@@ -43,6 +44,7 @@
 ## 未解
 
 - US 12,056,325 的臨時申請提出於 2015-06-07，核准於 2024-08-06，早 Sequoia 發布 6 週。申請書的內容有虛擬桌面（virtual desktops）與平鋪視窗，Apple 的原件沒有說明專利裡哪些設計出現在哪一版 OS X 或 macOS。
+- Windows 1.0 只能平鋪，目前的出處是電腦歷史博物館的說明；Microsoft 1985 年的新聞稿，目前找到的段落只寫到可以同時開幾個程式，沒寫視窗怎麼排。
 - Apple、Microsoft、KDE、GNOME 的原件各自只寫自己的功能，沒有一份提到另一家的做法。目前沒有找到具名的人公開說過這些設計之間的來源關係。
 - Windows 11 的 Snap Layouts 首次出貨日：Microsoft 在 2021-10-04 的文章說，各時區的日期變成 10 月 5 日時開始提供；本條寫 2021-10-05。
 
@@ -65,3 +67,5 @@
 [^15]: Microsoft〈Engineering Windows 7〉部落格〈User Interface: Managing Windows windows〉，2008-10-01，Dave Matthews。https://learn.microsoft.com/en-us/archive/blogs/e7/user-interface-managing-windows-windows
 [^16]: Microsoft〈Engineering Windows 7〉部落格〈Designing Aero Snap〉，2009-03-17，Stephan Hoefnagels。https://learn.microsoft.com/en-us/archive/blogs/e7/designing-aero-snap
 [^17]: Apple Newsroom〈macOS Ventura is now available〉，2022-10-24。https://www.apple.com/newsroom/2022/10/macos-ventura-is-now-available/
+[^18]: Microsoft 1985-11-20 新聞稿〈Microsoft Corporation announced today the retail shipment of the Microsoft Windows operating environment〉開頭段落，經 CBS News 轉載（Ray Ozzie 保存的新聞資料袋）。https://www.cbsnews.com/news/blast-from-the-past-microsoft-windows-10-press-kit
+[^19]: Computer History Museum〈Microsoft Windows Operating Environment, Version 1.0〉館藏說明（2026-12-04 取得）：「supporting only tiled rather than overlapping windows」。https://www.computerhistory.org/revolution/personal-computers/17/305/1208
