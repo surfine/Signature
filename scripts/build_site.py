@@ -197,7 +197,7 @@ def parse_entry(path: pathlib.Path) -> dict:
         "099-": ("US11895105", "US 11,895,105", 3),
     }
     for prefix, (folder, label, count) in svg_map.items():
-        if prefix in path.name:
+        if path.name.startswith(prefix):
             d = ROOT / "design" / "patents" / folder
             if d.exists():
                 # 圖說取自 SVG 的 <title>，由 redraw_patent.py 依 manifest 寫入真正的圖號
@@ -216,13 +216,30 @@ def parse_entry(path: pathlib.Path) -> dict:
         "083-": 2, "095-": 2, "088-": 3,
         "042-": 2, "044-": 2, "051-": 2, "055-": 2, "056-": 2, "057-": 3, "059-": 2,
     }
+    # 第四批起：代表圖與分類記在 design/covers.json，不再改這支程式
+    prefix = path.name.split("-")[0] + "-"
+    spec = COVERS.get(prefix, {})
+    if not svgs and spec.get("folder"):
+        d = ROOT / "design" / "patents" / spec["folder"]
+        for f in sorted(d.glob("fig-*.svg"), key=lambda x: int(x.stem.split("-")[1])):
+            m = re.search(r"<title>([^<]+)</title>", f.read_text(encoding="utf-8"))
+            svgs.append({"src": f"/assets/{spec['folder']}/{f.name}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}", "caption": m.group(1) if m else ""})
+    if not svgs and spec.get("illustration"):
+        f = ROOT / "design" / "illustrations" / spec["illustration"]
+        if f.exists():
+            svgs.append({"src": f"/assets/illustrations/{f.name}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}", "caption": "示意圖，依原件文字繪製"})
+    if spec.get("cover"):
+        cover_fig[prefix] = spec["cover"]
     cover = svgs[0] if svgs else None
     for prefix, n in cover_fig.items():
-        if prefix in path.name:
+        if path.name.startswith(prefix):
             cover = next((s for s in svgs if s["src"].split("?")[0].endswith(f"fig-{n}.svg")), cover)
 
+    num = path.name.split("-")[0]
     return {
         "slug": path.stem,
+        "tier": "card" if len(num) >= 4 else "exhibit",
+        "group": spec.get("group", ""),
         "cover": cover,
         "title": title,
         "ship": ship,
@@ -234,6 +251,10 @@ def parse_entry(path: pathlib.Path) -> dict:
         "kinds": source_kinds(sections.get("原件", [])),
         "updated": last_updated(path),
     }
+
+
+_covers_path = ROOT / "design" / "covers.json"
+COVERS = {k: v for k, v in json.loads(_covers_path.read_text(encoding="utf-8")).items() if not k.startswith("_")} if _covers_path.exists() else {}
 
 
 def load_calendar() -> list[dict]:
@@ -507,6 +528,12 @@ HTML_TEMPLATE = """<!doctype html>
   /* 展廳 */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 56px 28px; }
   .card { display: flex; flex-direction: column; color: var(--ink); border-radius: 16px; }
+  .mini-head { margin: 88px 0 6px; font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); letter-spacing: -0.01em; }
+  .mini-lead { margin: 0 0 28px; color: var(--muted); }
+  .cards.mini { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 32px 16px; }
+  .cards.mini .card-body p { display: none; }
+  .cards.mini h2 { font-size: 1.0625rem; line-height: 1.35; }
+  .cards.mini .when { font-size: 12px; text-wrap: balance; }
   .card:hover { text-decoration: none; }
   .card-plate {
     aspect-ratio: 4 / 3; background: var(--paper); border-radius: 16px; overflow: hidden;
@@ -2076,14 +2103,14 @@ function cardHTML(e) {
 }
 
 function renderExhibition() {
-  const shown = entries.filter(e => state.gallery === 'all' || (state.gallery === 'recent' ? +(/\\d{4}/.exec(e.ship) || [0])[0] >= 2020 : (GALLERY_MAP[state.gallery] || []).some(p => e.slug.startsWith(p))));
+  const shown = entries.filter(e => state.gallery === 'all' || (state.gallery === 'recent' ? +(/\\d{4}/.exec(e.ship) || [0])[0] >= 2020 : (e.group === state.gallery || (GALLERY_MAP[state.gallery] || []).some(p => e.slug.startsWith(p)))));
   // 這幾年：最新出貨的排最前面
   const shipKey = e => (/\\d{4}(-\\d{2}(-\\d{2})?)?/.exec(e.ship) || [''])[0];
   if (state.gallery === 'recent') shown.sort((a, b) => shipKey(b).localeCompare(shipKey(a)));
   return `
     <section class="hero">
       <h1 class="serif" tabindex="-1">每一個細節，都有署名。</h1>
-      <p>你每天滑過、按過、走過的 Apple 設計，背後是一群有名有姓的人。這裡收錄 ${entries.length} 個已經出貨的細節，從專利找回他們的名字，每一句都附上出處。</p>
+      <p>你每天滑過、按過、走過的 Apple 設計，背後是一群有名有姓的人。這裡收錄 ${entries.length} 個已經出貨的細節，從專利、程式碼與官方文件找回他們的名字，每一句都附上出處。</p>
     </section>
     ${renderToday()}
     <div class="toolbar gallery-head">
@@ -2092,7 +2119,11 @@ function renderExhibition() {
         ${GROUPS.map(([k, l]) => `<button type="button" data-gallery="${k}" aria-pressed="${state.gallery === k}">${l}</button>`).join('')}
       </div>
     </div>
-    <div class="cards">${shown.map(cardHTML).join('')}</div>`;
+    <div class="cards">${shown.filter(e => e.tier !== 'card').map(cardHTML).join('')}</div>
+    ${(() => { const mini = shown.filter(e => e.tier === 'card'); return mini.length ? `
+    <h2 class="serif mini-head">更多細節</h2>
+    <p class="mini-lead">每張一張圖、一句話、一個署名。</p>
+    <div class="cards mini">${mini.map(cardHTML).join('')}</div>` : ''; })()}`;
 }
 
 function section(title, cls, items, fn) {
@@ -2702,7 +2733,12 @@ def main() -> int:
             for p in sorted(src_d.glob("fig-*.svg")):
                 shutil.copy2(p, dst_d / p.name)
 
-    entries = [parse_entry(p) for p in sorted(ENTRIES_DIR.glob("*.md"))]
+    ill = ROOT / "design" / "illustrations"
+    if ill.exists():
+        (SITE_DIR / "assets" / "illustrations").mkdir(parents=True, exist_ok=True)
+        for p in sorted(ill.glob("*.svg")):
+            shutil.copy2(p, SITE_DIR / "assets" / "illustrations" / p.name)
+    entries = [parse_entry(p) for p in sorted(ENTRIES_DIR.glob("*.md"), key=lambda p: int(p.name.split("-")[0]))]
     cal = load_calendar()
     link_entries(entries, cal)
     link_kin(entries)

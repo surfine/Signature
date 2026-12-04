@@ -45,6 +45,8 @@ TERMS = {
     "Taptic Engine", "Mac Pro", "Notification Center", "Do Not Disturb",
     "Sound Recognition", "Pro Max", "Dynamic Island",
     "Apple Michigan Avenue", "Apple Park", "Apple Computer",
+    "Apple Pay", "Apple Pay Cash", "Pro Display", "Pro Stand", "Apple Watch Series",
+    "Braided Solo Loop",
 }
 NAME_LIKE = re.compile(r"\b[A-Z][a-z]+(?:[- ](?:[A-Z]\.|[A-Z][a-z]+)){1,3}\b")
 TITLE = re.compile(r"〈[^〉]*〉")
@@ -99,7 +101,9 @@ def check(path: pathlib.Path) -> tuple[list[str], list[str]]:
     rel = path.relative_to(ROOT) if ROOT in path.resolve().parents else path
     secs = sections(path.read_text(encoding="utf-8").splitlines())
 
-    for sec in ("記錄", "說法"):
+    # 卡片（四位數編號）是精簡版，只要「記錄」；展品兩節都要
+    required = ("記錄",) if len(entry_no) >= 4 else ("記錄", "說法")
+    for sec in required:
         if sec not in secs:
             errors.append(f"{rel}: 缺少「## {sec}」段落")
 
